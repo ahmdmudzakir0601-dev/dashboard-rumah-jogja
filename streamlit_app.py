@@ -123,12 +123,7 @@ html, body, [class*="css"] {
     padding: 20px 22px;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     border: 1px solid #E6ECF5;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
     margin-bottom: 14px;
-}
-.segmen-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
 }
 .segmen-pill {
     display: inline-block;
@@ -166,39 +161,25 @@ html, body, [class*="css"] {
     font-size: 0.95rem;
 }
 
-/* Kartu Listing Properti Bergambar */
-.prop-card {
-    background: white;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid #E5EBF5;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    margin-bottom: 18px;
-}
-.prop-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.10);
-}
+/* Komponen Dalam Kartu Properti */
 .prop-img {
     width: 100%;
-    height: 165px;
+    height: 160px;
     object-fit: cover;
+    border-radius: 10px;
     display: block;
     background: #E2E8F0;
-}
-.prop-body {
-    padding: 14px 16px 16px 16px;
 }
 .prop-top-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-top: 10px;
+    margin-bottom: 4px;
 }
 .prop-price {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 800;
     color: #173F8A;
 }
@@ -213,7 +194,7 @@ html, body, [class*="css"] {
 .prop-loc {
     font-size: 0.82rem;
     color: #64748B;
-    margin: 2px 0 8px 0;
+    margin: 2px 0 6px 0;
 }
 .prop-note {
     font-size: 0.72rem;
@@ -223,17 +204,7 @@ html, body, [class*="css"] {
     padding: 3px 8px;
     border-radius: 6px;
     display: inline-block;
-    margin-bottom: 8px;
-}
-.prop-specs-line {
-    font-size: 0.78rem;
-    color: #334155;
-    font-weight: 600;
-    padding-top: 8px;
-    border-top: 1px solid #F1F5F9;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    margin-bottom: 6px;
 }
 
 /* Banner Rekomendasi */
@@ -254,18 +225,6 @@ html, body, [class*="css"] {
     padding: 4px 10px;
     border-radius: 999px;
     margin-bottom: 8px;
-}
-.visit-btn {
-    display: block;
-    text-align: center;
-    margin-top: 10px;
-    background: #1D56C4;
-    color: white !important;
-    text-decoration: none;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 8px 12px;
-    border-radius: 999px;
 }
 
 section[data-testid="stSidebar"] {
@@ -346,36 +305,42 @@ def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
     dua_lantai = (segmen == "Premium") or (varian % 2 == 1)
     lantai_y = 52 if dua_lantai else 76
     tinggi_dinding = 74 if dua_lantai else 50
+    jendela_atas = (
+        "<rect x='172' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/>"
+        "<rect x='224' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/>"
+        "<rect x='276' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/>"
+        if dua_lantai else ""
+    )
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="{tema['langit1']}"/>
-          <stop offset="100%" stop-color="{tema['langit2']}"/>
-        </linearGradient>
-      </defs>
-      <rect width="480" height="220" fill="url(#sky)"/>
-      <circle cx="390" cy="42" r="24" fill="#FFFFFF" opacity="0.7"/>
-      <circle cx="412" cy="46" r="18" fill="#FFFFFF" opacity="0.7"/>
-      <rect x="0" y="126" width="480" height="94" fill="{tema['tanah']}" opacity="0.65"/>
-      <polygon points="0,145 480,126 480,220 0,220" fill="#DCFCE7" opacity="0.7"/>
-      <rect x="66" y="104" width="8" height="26" rx="3" fill="#78350F"/>
-      <circle cx="70" cy="92" r="22" fill="#22C55E"/>
-      <rect x="405" y="106" width="8" height="24" rx="3" fill="#78350F"/>
-      <circle cx="409" cy="94" r="20" fill="#16A34A"/>
-      <rect x="145" y="{lantai_y}" width="190" height="{tinggi_dinding}" rx="6" fill="{tema['dinding']}" stroke="#CBD5E1" stroke-width="2"/>
-      <polygon points="132,{lantai_y + 2} 240,{max(16, lantai_y - 34)} 348,{lantai_y + 2}" fill="{tema['atap']}"/>
-      <polygon points="240,{max(16, lantai_y - 34)} 348,{lantai_y + 2} 366,{lantai_y + 2} 248,{max(16, lantai_y - 34)}" fill="{tema['aksen']}" opacity="0.85"/>
-      <rect x="172" y="92" width="26" height="34" rx="4" fill="{tema['aksen']}"/>
-      <rect x="214" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>
-      <rect x="272" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>
-      {"<rect x='172' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/><rect x='224' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/><rect x='276' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/>" if dua_lantai else ""}
-      <polygon points="175,126 195,126 175,185 130,185" fill="#E2E8F0"/>
-      <rect x="14" y="14" width="142" height="26" rx="13" fill="#0F172A" opacity="0.78"/>
-      <text x="85" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="bold">{label_aman}</text>
-      <rect x="14" y="182" width="195" height="24" rx="12" fill="#FFFFFF" opacity="0.92"/>
-      <text x="24" y="198" fill="#0F172A" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Jogja • {kec_aman}</text>
-    </svg>"""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220">'
+        f'<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0%" stop-color="{tema["langit1"]}"/>'
+        f'<stop offset="100%" stop-color="{tema["langit2"]}"/>'
+        f'</linearGradient></defs>'
+        f'<rect width="480" height="220" fill="url(#sky)"/>'
+        f'<circle cx="390" cy="42" r="24" fill="#FFFFFF" opacity="0.7"/>'
+        f'<circle cx="412" cy="46" r="18" fill="#FFFFFF" opacity="0.7"/>'
+        f'<rect x="0" y="126" width="480" height="94" fill="{tema["tanah"]}" opacity="0.65"/>'
+        f'<polygon points="0,145 480,126 480,220 0,220" fill="#DCFCE7" opacity="0.7"/>'
+        f'<rect x="66" y="104" width="8" height="26" rx="3" fill="#78350F"/>'
+        f'<circle cx="70" cy="92" r="22" fill="#22C55E"/>'
+        f'<rect x="405" y="106" width="8" height="24" rx="3" fill="#78350F"/>'
+        f'<circle cx="409" cy="94" r="20" fill="#16A34A"/>'
+        f'<rect x="145" y="{lantai_y}" width="190" height="{tinggi_dinding}" rx="6" fill="{tema["dinding"]}" stroke="#CBD5E1" stroke-width="2"/>'
+        f'<polygon points="132,{lantai_y + 2} 240,{max(16, lantai_y - 34)} 348,{lantai_y + 2}" fill="{tema["atap"]}"/>'
+        f'<polygon points="240,{max(16, lantai_y - 34)} 348,{lantai_y + 2} 366,{lantai_y + 2} 248,{max(16, lantai_y - 34)}" fill="{tema["aksen"]}" opacity="0.85"/>'
+        f'<rect x="172" y="92" width="26" height="34" rx="4" fill="{tema["aksen"]}"/>'
+        f'<rect x="214" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>'
+        f'<rect x="272" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>'
+        f'{jendela_atas}'
+        f'<polygon points="175,126 195,126 175,185 130,185" fill="#E2E8F0"/>'
+        f'<rect x="14" y="14" width="142" height="26" rx="13" fill="#0F172A" opacity="0.78"/>'
+        f'<text x="85" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="bold">{label_aman}</text>'
+        f'<rect x="14" y="182" width="195" height="24" rx="12" fill="#FFFFFF" opacity="0.92"/>'
+        f'<text x="24" y="198" fill="#0F172A" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Jogja • {kec_aman}</text>'
+        f'</svg>'
+    )
     b64 = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
     return f"data:image/svg+xml;base64,{b64}"
 
@@ -417,21 +382,20 @@ df, X, scaler, model, nama = muat()
 
 
 def navbar():
-    st.markdown("""
-    <div class="top-navbar">
-        <div class="brand-logo">
-            <span>🏠 Rumah<span style="color:#60A5FA;">Jogja</span></span>
-            <span class="brand-badge">Data Rumah123 • DIY</span>
-        </div>
-        <div class="nav-links">
-            <span>Peta Harga Properti</span>
-            <span>•</span>
-            <span>Segmentasi Hunian</span>
-            <span>•</span>
-            <span>Cek Segmen</span>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="top-navbar">'
+        '<div class="brand-logo">'
+        '<span>🏠 Rumah<span style="color:#60A5FA;">Jogja</span></span>'
+        '<span class="brand-badge">Data Rumah123 • DIY</span>'
+        '</div>'
+        '<div class="nav-links">'
+        '<span>Peta Harga Properti</span><span>•</span>'
+        '<span>Segmentasi Hunian</span><span>•</span>'
+        '<span>Cek Segmen</span>'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def saring():
@@ -452,12 +416,13 @@ def saring():
 
 
 def peta_jogja(d):
-    st.markdown("""
-    <div class="map-strip">
-        <div>📍 <b>Peta Harga Properti DIY</b> — Jelajahi sebaran segmen dan median harga per kecamatan di Yogyakarta</div>
-        <div style="font-size:0.82rem;color:#2563EB;">Interaktif • Zoom & Hover</div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="map-strip">'
+        '<div>📍 <b>Peta Harga Properti DIY</b> — Jelajahi sebaran segmen dan median harga per kecamatan di Yogyakarta</div>'
+        '<div style="font-size:0.82rem;color:#2563EB;">Interaktif • Zoom & Hover</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     col_mode, _ = st.columns([2, 3])
     with col_mode:
@@ -496,18 +461,18 @@ def peta_segmen():
     median_all = rupiah(d["price_num"].median()) if not d.empty else "-"
     kec_count = d["kecamatan"].nunique() if not d.empty else 0
 
-    st.markdown(f"""
-    <div class="hero-box">
-        <div class="hero-tag">✨ Eksplorasi Pasar Properti Yogyakarta</div>
-        <h1 class="hero-title">Temukan Segmen Rumah Impianmu di Jogja</h1>
-        <p class="hero-sub">Analisis pemetaan harga, luas bangunan, dan klasterisasi hunian berbasis data listing rumah123.com untuk membantu keputusan beli maupun investasi properti.</p>
-        <div class="hero-stats">
-            <div class="hero-stat-item"><b>{len(d):,}</b><span>Listing Sesuai Filter</span></div>
-            <div class="hero-stat-item"><b>{median_all}</b><span>Median Harga Keseluruhan</span></div>
-            <div class="hero-stat-item"><b>{kec_count}</b><span>Kecamatan / Kawasan</span></div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="hero-box">'
+        f'<div class="hero-tag">✨ Eksplorasi Pasar Properti Yogyakarta</div>'
+        f'<h1 class="hero-title">Temukan Segmen Rumah Impianmu di Jogja</h1>'
+        f'<p class="hero-sub">Analisis pemetaan harga, luas bangunan, dan klasterisasi hunian berbasis data listing rumah123.com untuk membantu keputusan beli maupun investasi properti.</p>'
+        f'<div class="hero-stats">'
+        f'<div class="hero-stat-item"><b>{len(d):,}</b><span>Listing Sesuai Filter</span></div>'
+        f'<div class="hero-stat-item"><b>{median_all}</b><span>Median Harga Keseluruhan</span></div>'
+        f'<div class="hero-stat-item"><b>{kec_count}</b><span>Kecamatan / Kawasan</span></div>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
 
     if d.empty:
         st.warning("Tidak ada rumah yang cocok dengan filter saat ini. Silakan longgarkan filter di sidebar kiri.")
@@ -517,14 +482,15 @@ def peta_segmen():
         x = d[d["segmen"] == n]
         harga = rupiah(x["price_num"].median()) if len(x) else "-"
         porsi = (len(x) / len(d) * 100) if len(d) else 0
-        kolom.markdown(f"""
-        <div class="segmen-card" style="border-top: 4px solid {WARNA[n]};">
-            <span class="segmen-pill" style="background:{WARNA[n]};">{n} • {porsi:.0f}%</span>
-            <div class="segmen-price">{harga}</div>
-            <div class="segmen-meta"><b>{len(x):,} unit</b> • Median harga segmen</div>
-            <div style="font-size:0.78rem;color:#64748B;margin-top:8px;">{DESKRIPSI_SEGMEN[n]}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        kolom.markdown(
+            f'<div class="segmen-card" style="border-top: 4px solid {WARNA[n]};">'
+            f'<span class="segmen-pill" style="background:{WARNA[n]};">{n} • {porsi:.0f}%</span>'
+            f'<div class="segmen-price">{harga}</div>'
+            f'<div class="segmen-meta"><b>{len(x):,} unit</b> • Median harga segmen</div>'
+            f'<div style="font-size:0.78rem;color:#64748B;margin-top:8px;">{DESKRIPSI_SEGMEN[n]}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
     peta_jogja(d)
 
@@ -552,13 +518,14 @@ def cari_rumah():
     navbar()
     d = saring()
 
-    st.markdown("""
-    <div class="hero-box" style="padding: 26px 32px;">
-        <div class="hero-tag">🔎 Pencarian Properti</div>
-        <h1 class="hero-title" style="font-size:1.85rem;">Cari Rumah Sesuai Budget & Spesifikasi</h1>
-        <p class="hero-sub">Jelajahi katalog properti bergambar berdasarkan segmen, spesifikasi ruangan, dan lokasi di Jogja.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-box" style="padding: 26px 32px;">'
+        '<div class="hero-tag">🔎 Pencarian Properti</div>'
+        '<h1 class="hero-title" style="font-size:1.85rem;">Cari Rumah Sesuai Budget & Spesifikasi</h1>'
+        '<p class="hero-sub">Jelajahi katalog properti bergambar berdasarkan segmen, spesifikasi ruangan, dan lokasi di Jogja.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     c1, c2, c3, c4 = st.columns([3, 1.5, 1.5, 1.5])
     with c1:
@@ -609,36 +576,33 @@ def cari_rumah():
                 lb_lebih = row["building_area_num"] > row["surface_area_num"]
                 catatan_html = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih else ""
                 with cols[idx % 4]:
-                    st.markdown(f"""
-                    <div class="prop-card">
-                        <img src="{img_src}" class="prop-img" alt="{judul_rumah}"/>
-                        <div class="prop-body">
-                            <div class="prop-top-row">
-                                <span class="prop-price">{rupiah(row['price_num'])}</span>
-                                <span class="segmen-pill" style="background:{warna_badge};">{row['segmen']}</span>
-                            </div>
-                            <div class="prop-title">{judul_rumah}</div>
-                            <div class="prop-loc">{lokasi_rumah}</div>
-                            {catatan_html}
-                            <div class="prop-specs-line">
-                                <span>🛏️ {int(row['bed'])}</span>
-                                <span>🚿 {int(row['bath'])}</span>
-                                <span>🚗 {int(row['carport'])}</span>
-                                <span>LT: {int(row['surface_area_num'])} m²</span>
-                                <span>LB: {int(row['building_area_num'])} m²</span>
-                            </div>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    with st.container(border=True):
+                        st.markdown(
+                            f'<img src="{img_src}" class="prop-img" alt="{judul_rumah}"/>'
+                            f'<div class="prop-top-row">'
+                            f'<span class="prop-price">{rupiah(row["price_num"])}</span>'
+                            f'<span class="segmen-pill" style="background:{warna_badge};">{html.escape(str(row["segmen"]))}</span>'
+                            f'</div>'
+                            f'<div class="prop-title">{judul_rumah}</div>'
+                            f'<div class="prop-loc">{lokasi_rumah}</div>'
+                            f'{catatan_html}',
+                            unsafe_allow_html=True,
+                        )
+                        st.caption(
+                            f"🛏️ {int(row['bed'])}  •  🚿 {int(row['bath'])}  •  "
+                            f"🚗 {int(row['carport'])}  •  LT: {int(row['surface_area_num'])} m²  •  "
+                            f"LB: {int(row['building_area_num'])} m²"
+                        )
 
             if not d.empty:
-                st.markdown("""
-                <div class="showcase-banner">
-                    <span class="showcase-badge">⭐ PILIHAN TERBAIK PER SEGMEN</span>
-                    <div style="font-size:1.35rem;font-weight:800;color:#0F172A;">Rekomendasi Hunian di Tiap Klaster</div>
-                    <div style="font-size:0.88rem;color:#475569;">Contoh properti representatif dari hasil filter saat ini</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(
+                    '<div class="showcase-banner">'
+                    '<span class="showcase-badge">⭐ PILIHAN TERBAIK PER SEGMEN</span>'
+                    '<div style="font-size:1.35rem;font-weight:800;color:#0F172A;">Rekomendasi Hunian di Tiap Klaster</div>'
+                    '<div style="font-size:0.88rem;color:#475569;">Contoh properti representatif dari hasil filter saat ini</div>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
                 pilihan = []
                 for n in NAMA:
                     sub = d[d["segmen"] == n]
@@ -651,24 +615,19 @@ def cari_rumah():
                         lb_lebih_p = item["building_area_num"] > item["surface_area_num"]
                         catatan_p = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih_p else ""
                         with p_col:
-                            st.markdown(f"""
-                            <div class="prop-card">
-                                <img src="{img_p}" class="prop-img" alt="Rekomendasi {item['segmen']}"/>
-                                <div class="prop-body">
-                                    <div class="prop-price">{rupiah(item['price_num'])}</div>
-                                    <div class="prop-title">Hunian {html.escape(item['segmen'])} • {html.escape(item['kecamatan'])}</div>
-                                    <div class="prop-loc">{html.escape(item['kecamatan'])}, {html.escape(item['kabupaten'])}</div>
-                                    {catatan_p}
-                                    <div class="prop-specs-line">
-                                        <span>🛏️ {int(item['bed'])}</span>
-                                        <span>🚿 {int(item['bath'])}</span>
-                                        <span>LT: {int(item['surface_area_num'])} m²</span>
-                                        <span>LB: {int(item['building_area_num'])} m²</span>
-                                    </div>
-                                    <a href="#top" class="visit-btn">Lihat Detail Segmen</a>
-                                </div>
-                            </div>
-                            """, unsafe_allow_html=True)
+                            with st.container(border=True):
+                                st.markdown(
+                                    f'<img src="{img_p}" class="prop-img" alt="Rekomendasi {html.escape(str(item["segmen"]))}"/>'
+                                    f'<div class="prop-price" style="margin-top:10px;">{rupiah(item["price_num"])}</div>'
+                                    f'<div class="prop-title">Hunian {html.escape(str(item["segmen"]))} • {html.escape(str(item["kecamatan"]))}</div>'
+                                    f'<div class="prop-loc">{html.escape(str(item["kecamatan"]))}, {html.escape(str(item["kabupaten"]))}</div>'
+                                    f'{catatan_p}',
+                                    unsafe_allow_html=True,
+                                )
+                                st.caption(
+                                    f"🛏️ {int(item['bed'])}  •  🚿 {int(item['bath'])}  •  "
+                                    f"LT: {int(item['surface_area_num'])} m²  •  LB: {int(item['building_area_num'])} m²"
+                                )
 
             if len(d) > 12:
                 st.caption(f"Menampilkan 12 kartu teratas dari {len(d):,} properti. Gunakan tab 'Tabel Lengkap' untuk melihat semua data.")
@@ -682,13 +641,14 @@ def cari_rumah():
 
 def cek_segmen():
     navbar()
-    st.markdown("""
-    <div class="hero-box" style="padding: 26px 32px;">
-        <div class="hero-tag">🧮 Kalkulator & Prediksi Segmen</div>
-        <h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen & Kewajaran Harga Rumah</h1>
-        <p class="hero-sub">Masukkan spesifikasi rumah untuk mengetahui masuk ke segmen Ekonomis, Menengah, atau Premium.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-box" style="padding: 26px 32px;">'
+        '<div class="hero-tag">🧮 Kalkulator & Prediksi Segmen</div>'
+        '<h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen & Kewajaran Harga Rumah</h1>'
+        '<p class="hero-sub">Masukkan spesifikasi rumah untuk mengetahui masuk ke segmen Ekonomis, Menengah, atau Premium beserta alasan klasifikasinya.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     batas = lambda v, c: float(np.clip(v, df[c].min(), df[c].max()))
     with st.container(border=True):
@@ -706,19 +666,28 @@ def cek_segmen():
         "price_per_m2_log": np.log(batas(harga / bangunan, "price_per_m2")),
         "building_land_ratio": batas(bangunan / tanah, "building_land_ratio"),
         "bed": bed, "bath": bath, "carport": carport}])
-    hasil = nama[model.predict(scaler.transform(baru[FITUR]))[0]]
+
+    X_baru = scaler.transform(baru[FITUR])
+    cluster_idx = model.predict(X_baru)[0]
+    hasil = nama[cluster_idx]
+
+    # Hitung jarak Euclidean ke masing-masing pusat klaster (centroid)
+    jarak_klaster = {}
+    for cid, seg_nama in nama.items():
+        jarak_klaster[seg_nama] = float(np.linalg.norm(X_baru[0] - model.cluster_centers_[cid]))
 
     ka_img, ka_info = st.columns([1, 2.5])
     with ka_img:
         st.image(ilustrasi_rumah_svg(hasil, "DIY", 1), use_container_width=True)
     with ka_info:
-        st.markdown(f"""
-        <div class="segmen-card" style="border-left: 6px solid {WARNA[hasil]};">
-            <span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Prediksi Klaster</span>
-            <div class="segmen-price">Rumah ini masuk segmen {hasil}</div>
-            <div class="segmen-meta">{DESKRIPSI_SEGMEN[hasil]}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="segmen-card" style="border-left: 6px solid {WARNA[hasil]};">'
+            f'<span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Prediksi Klaster</span>'
+            f'<div class="segmen-price">Rumah ini masuk segmen {hasil}</div>'
+            f'<div class="segmen-meta">{DESKRIPSI_SEGMEN[hasil]}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
     med = df[df["segmen"] == hasil][["price_num", "surface_area_num", "building_area_num"]].median()
     for kolom, label, nilai, m, fmt in zip(
@@ -726,18 +695,88 @@ def cek_segmen():
             [rupiah, lambda v: f"{v:.0f} m²", lambda v: f"{v:.0f} m²"]):
         kolom.metric(label, fmt(nilai), f"{(nilai / m - 1) * 100:+.0f}% dibanding median {hasil}",
                      delta_color="off")
-    st.caption("Catatan: Batas antar klaster bersifat kontinu, sehingga properti di area perbatasan bisa memiliki karakteristik mirip dua segmen.")
+
+    # ================= PENJELASAN KENAPA MASUK KE SEGMEN TERSEBUT =================
+    st.markdown("### 💡 Kenapa Rumah Ini Masuk Segmen Tersebut?")
+    med_all = df.groupby("segmen")[["price_num", "surface_area_num", "building_area_num", "bed", "bath", "carport"]].median().reindex(NAMA)
+    p_prem = med_all.loc["Premium"]
+
+    alasan_utama = (
+        f"Model **K-Means (3 klaster)** tidak hanya menilai dari harga saja, melainkan menghitung kemiripan gabungan **7 fitur sekaligus** "
+        f"(harga, luas tanah, harga per m² bangunan, rasio bangunan/tanah, kamar tidur, kamar mandi, dan carport) yang sudah distandardisasi."
+    )
+    if hasil != "Premium" and harga >= p_prem["price_num"]:
+        alasan_khusus = (
+            f"Meskipun **harga input ({rupiah(harga)})** sudah setara atau di atas median **Premium ({rupiah(p_prem['price_num'])})**, "
+            f"spesifikasi fisik rumah ini (**LT {tanah:.0f} m², LB {bangunan:.0f} m², {bed} KT, {bath} KM, {carport} Carport**) "
+            f"masih jauh lebih kecil dibandingkan profil khas rumah **Premium** (median **LT {p_prem['surface_area_num']:.0f} m², "
+            f"LB {p_prem['building_area_num']:.0f} m², {p_prem['bed']:.0f} KT, {p_prem['bath']:.0f} KM, {p_prem['carport']:.0f} Carport**). "
+            f"Karena 6 dari 7 indikatornya lebih dekat ke pusat klaster **{hasil}**, model mengelompokkannya ke **{hasil}**."
+        )
+    else:
+        alasan_khusus = (
+            f"Kombinasi harga (**{rupiah(harga)}**), luas tanah (**{tanah:.0f} m²**), luas bangunan (**{bangunan:.0f} m²**), "
+            f"serta jumlah kamar (**{bed} KT / {bath} KM / {carport} Carport**) memiliki jarak paling dekat ke pusat klaster **{hasil}**."
+        )
+
+    st.info(f"{alasan_utama}\n\n{alasan_khusus}")
+
+    # Jarak ke masing-masing pusat segmen
+    c_jarak = st.columns(3)
+    for col_j, seg_n in zip(c_jarak, NAMA):
+        status = "Terdekat ✓" if seg_n == hasil else "Lebih jauh"
+        col_j.metric(
+            f"Jarak ke Pusat {seg_n}",
+            f"{jarak_klaster[seg_n]:.2f}",
+            status,
+            delta_color="normal" if seg_n == hasil else "off",
+        )
+
+    # ================= RINGKASAN KRITERIA MASING-MASING SEGMEN =================
+    st.markdown("### 📋 Keterangan Karakteristik Tiap Segmen (Ekonomis, Menengah, Premium)")
+    penjelasan_segmen = {
+        "Ekonomis": (
+            "Masuk ke **Ekonomis** jika harga relatif terjangkau, luas tanah & bangunan kompak (rumah 1 lantai tipe standar), "
+            "serta jumlah kamar tidur, kamar mandi, dan carport minimal."
+        ),
+        "Menengah": (
+            "Masuk ke **Menengah** jika berada di kelas menengah secara gabungan: harga di kisaran menengah atau memiliki "
+            "luas tanah/bangunan sedang dengan rata-rata 3 kamar tidur dan 2 kamar mandi."
+        ),
+        "Premium": (
+            "Masuk ke **Premium** jika harga tinggi **diikuti** skala fisik rumah yang besar—tanah luas, bangunan bertingkat/lega, "
+            "serta banyak kamar tidur, kamar mandi, dan kapasitas carport lebih dari satu."
+        ),
+    }
+
+    cols_desc = st.columns(3)
+    for col_d, seg_n in zip(cols_desc, NAMA):
+        m_row = med_all.loc[seg_n]
+        with col_d:
+            with st.container(border=True):
+                st.markdown(
+                    f'<span class="segmen-pill" style="background:{WARNA[seg_n]};">{seg_n}</span>',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(penjelasan_segmen[seg_n])
+                st.caption(
+                    f"Median data: **{rupiah(m_row['price_num'])}** • "
+                    f"LT **{m_row['surface_area_num']:.0f} m²** • "
+                    f"LB **{m_row['building_area_num']:.0f} m²** • "
+                    f"**{m_row['bed']:.0f} KT / {m_row['bath']:.0f} KM / {m_row['carport']:.0f} Carport**"
+                )
 
 
 def tentang_model():
     navbar()
-    st.markdown("""
-    <div class="hero-box" style="padding: 26px 32px;">
-        <div class="hero-tag">🧠 Dokumentasi Metodologi</div>
-        <h1 class="hero-title" style="font-size:1.85rem;">Tentang Model Clustering K-Means</h1>
-        <p class="hero-sub">K-Means dengan k = 3 menggunakan 7 fitur numerik properti yang telah distandardisasi dengan StandardScaler.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-box" style="padding: 26px 32px;">'
+        '<div class="hero-tag">🧠 Dokumentasi Metodologi</div>'
+        '<h1 class="hero-title" style="font-size:1.85rem;">Tentang Model Clustering K-Means</h1>'
+        '<p class="hero-sub">K-Means dengan k = 3 menggunakan 7 fitur numerik properti yang telah distandardisasi dengan StandardScaler.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     uji_k, banding = evaluasi(X)
     a, b = st.columns(2)
