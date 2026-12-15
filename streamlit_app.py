@@ -419,16 +419,65 @@ def navbar():
 
 
 def saring():
+    lo, hi = float(df["price_num"].min() / 1e6), float(df["price_num"].max() / 1e6)
+
+    if "flt_kab" not in st.session_state:
+        st.session_state.flt_kab = []
+    if "flt_kec" not in st.session_state:
+        st.session_state.flt_kec = []
+    if "flt_seg" not in st.session_state:
+        st.session_state.flt_seg = []
+    if "flt_harga" not in st.session_state:
+        st.session_state.flt_harga = (lo, hi)
+
     st.sidebar.markdown("### 🔍 Filter Properti")
     st.sidebar.caption("Sesuaikan wilayah, segmen, dan rentang harga")
-    kab = st.sidebar.multiselect("Kabupaten / Kota", sorted(df["kabupaten"].unique()), placeholder="Semua Kabupaten")
+
+    if st.sidebar.button("🔄 Reset Filter", use_container_width=True):
+        st.session_state.flt_kab = []
+        st.session_state.flt_kec = []
+        st.session_state.flt_seg = []
+        st.session_state.flt_harga = (lo, hi)
+        st.rerun()
+
+    kab = st.sidebar.multiselect(
+        "Kabupaten / Kota",
+        sorted(df["kabupaten"].unique()),
+        placeholder="Semua Kabupaten",
+        key="flt_kab",
+    )
     d = df[df["kabupaten"].isin(kab)] if kab else df
-    kec = st.sidebar.multiselect("Kecamatan / Kawasan", sorted(d["kecamatan"].unique()), placeholder="Semua Kecamatan")
+
+    kec_tersedia = sorted(d["kecamatan"].unique())
+    st.session_state.flt_kec = [k for k in st.session_state.flt_kec if k in kec_tersedia]
+
+    kec = st.sidebar.multiselect(
+        "Kecamatan / Kawasan",
+        kec_tersedia,
+        placeholder="Semua Kecamatan",
+        key="flt_kec",
+    )
     d = d[d["kecamatan"].isin(kec)] if kec else d
-    seg = st.sidebar.multiselect("Segmen Hunian", NAMA, placeholder="Semua Segmen")
+
+    seg = st.sidebar.multiselect(
+        "Segmen Hunian",
+        NAMA,
+        placeholder="Semua Segmen",
+        key="flt_seg",
+    )
     d = d[d["segmen"].isin(seg)] if seg else d
-    lo, hi = float(df["price_num"].min() / 1e6), float(df["price_num"].max() / 1e6)
-    a, b = st.sidebar.slider("Rentang Harga (Juta Rp)", lo, hi, (lo, hi))
+
+    h_min, h_max = st.session_state.flt_harga
+    h_min = max(lo, min(float(h_min), hi))
+    h_max = max(h_min, min(float(h_max), hi))
+    st.session_state.flt_harga = (h_min, h_max)
+
+    a, b = st.sidebar.slider(
+        "Rentang Harga (Juta Rp)",
+        lo,
+        hi,
+        key="flt_harga",
+    )
     hasil = d[d["price_num"].between(a * 1e6 - 1, b * 1e6 + 1)]
     st.sidebar.divider()
     st.sidebar.info(f"Menampilkan **{len(hasil):,}** dari **{len(df):,}** listing bersih di DIY.")
