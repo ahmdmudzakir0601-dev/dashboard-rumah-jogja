@@ -1,5 +1,6 @@
 import base64
 import html
+import os
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -8,9 +9,36 @@ from sklearn.cluster import AgglomerativeClustering, KMeans
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+
+def logo_wongjogja_uri() -> str:
+    """Jika ada file logo_wongjogja.png/.jpg di repo, pakai file itu; jika tidak, pakai logo SVG bawaan."""
+    for nama_file in ["logo_wongjogja.png", "logo_wongjogja.jpg", "logo_wongjogja.jpeg"]:
+        if os.path.exists(nama_file):
+            ext = "png" if nama_file.endswith(".png") else "jpeg"
+            with open(nama_file, "rb") as f:
+                b64 = base64.b64encode(f.read()).decode("utf-8")
+            return f"data:image/{ext};base64,{b64}"
+
+    svg_logo = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">'
+        '<rect width="120" height="120" rx="24" fill="#FFFFFF"/>'
+        '<path d="M16 56 L42 42 L52 22 L68 22 L78 42 L104 56 L96 62 L76 50 L60 40 L44 50 L24 62 Z" fill="#173F8A"/>'
+        '<path d="M40 44 L52 22 L68 22 L80 44" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>'
+        '<path d="M60 36 C74 52 78 66 60 88 C42 66 46 52 60 36 Z" fill="#173F8A" stroke="#F59E0B" stroke-width="3.5"/>'
+        '<path d="M60 46 L60 80 M60 56 L52 50 M60 56 L68 50 M60 66 L50 60 M60 66 L70 60" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>'
+        '<path d="M46 88 L72 68 L98 88 L88 88 L72 76 L56 88 Z" fill="#1D56C4"/>'
+        '<circle cx="72" cy="85" r="5" fill="#F59E0B"/>'
+        '</svg>'
+    )
+    b64 = base64.b64encode(svg_logo.encode("utf-8")).decode("utf-8")
+    return f"data:image/svg+xml;base64,{b64}"
+
+
+LOGO_URI = logo_wongjogja_uri()
+
 st.set_page_config(
     page_title="wongjogja.com | Segmen & Pencarian Properti DIY",
-    page_icon="🏠",
+    page_icon=LOGO_URI,
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -38,7 +66,7 @@ html, body, [class*="css"] {
 .top-navbar {
     background: #173F8A;
     color: white;
-    padding: 14px 28px;
+    padding: 12px 24px;
     border-radius: 16px;
     display: flex;
     justify-content: space-between;
@@ -47,12 +75,21 @@ html, body, [class*="css"] {
     box-shadow: 0 8px 24px rgba(23, 63, 138, 0.18);
 }
 .brand-logo {
-    font-size: 1.35rem;
+    font-size: 1.38rem;
     font-weight: 800;
     letter-spacing: -0.5px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+}
+.brand-logo img {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: white;
+    padding: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
 .brand-badge {
     background: rgba(255,255,255,0.16);
@@ -396,12 +433,13 @@ df, X, scaler, model, nama = muat()
 
 def navbar():
     st.markdown(
-        '<div class="top-navbar">'
-        '<div class="brand-logo">'
-        '<span>🏠 wong<span style="color:#60A5FA;">jogja.com</span></span>'
-        '<span class="brand-badge">1.435 Listing DIY</span>'
-        '</div>'
-        '</div>',
+        f'<div class="top-navbar">'
+        f'<div class="brand-logo">'
+        f'<img src="{LOGO_URI}" alt="Logo wongjogja.com"/>'
+        f'<span>wong<span style="color:#FBBF24;">jogja.com</span></span>'
+        f'<span class="brand-badge">Portal Properti DIY</span>'
+        f'</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -418,6 +456,15 @@ def saring():
     if "flt_harga" not in st.session_state:
         st.session_state.flt_harga = (lo, hi)
 
+    st.sidebar.markdown(
+        f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+        f'<img src="{LOGO_URI}" style="width:36px;height:36px;border-radius:8px;border:1px solid #E2E8F0;" alt="Logo"/>'
+        f'<div><div style="font-weight:800;font-size:1rem;color:#173F8A;line-height:1.1;">wongjogja.com</div>'
+        f'<div style="font-size:0.72rem;color:#64748B;">Segmen & Cari Properti DIY</div></div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+    st.sidebar.divider()
     st.sidebar.markdown("### 🔍 Filter Properti")
     st.sidebar.caption("Sesuaikan wilayah, segmen, dan rentang harga")
 
