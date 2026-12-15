@@ -9,7 +9,7 @@ from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silho
 from sklearn.preprocessing import StandardScaler
 
 st.set_page_config(
-    page_title="RumahJogja | Segmen & Pencarian Properti DIY",
+    page_title="wongjogja.com | Segmen & Pencarian Properti DIY",
     page_icon="🏠",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -60,13 +60,6 @@ html, body, [class*="css"] {
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
-}
-.nav-links {
-    display: flex;
-    gap: 18px;
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: #DCE8FF;
 }
 
 /* Hero Banner */
@@ -405,13 +398,8 @@ def navbar():
     st.markdown(
         '<div class="top-navbar">'
         '<div class="brand-logo">'
-        '<span>🏠 Rumah<span style="color:#60A5FA;">Jogja</span></span>'
-        '<span class="brand-badge">Rumah123 • 1.435 Listing DIY</span>'
-        '</div>'
-        '<div class="nav-links">'
-        '<span>Peta Harga Properti</span><span>•</span>'
-        '<span>K-Means (k = 3)</span><span>•</span>'
-        '<span>7 Fitur Ter-Scaling</span>'
+        '<span>🏠 wong<span style="color:#60A5FA;">jogja.com</span></span>'
+        '<span class="brand-badge">1.435 Listing DIY</span>'
         '</div>'
         '</div>',
         unsafe_allow_html=True,
@@ -553,7 +541,7 @@ def peta_segmen():
         f'<div class="hero-box">'
         f'<div class="hero-tag">✨ Segmentasi Pasar Properti DIY • K-Means (k = 3)</div>'
         f'<h1 class="hero-title">Segmentasi Pasar Rumah di Daerah Istimewa Yogyakarta</h1>'
-        f'<p class="hero-sub">Analisis 1.435 listing rumah bersih dari rumah123.com menggunakan 7 fitur ter-scaling (StandardScaler) dengan profil wilayah berbasis kecamatan.</p>'
+        f'<p class="hero-sub">Analisis 1.435 listing rumah bersih dari wongjogja.com menggunakan 7 fitur ter-scaling (StandardScaler) dengan profil wilayah berbasis kecamatan.</p>'
         f'<div class="hero-stats">'
         f'<div class="hero-stat-item"><b>{len(d):,}</b><span>Listing Sesuai Filter</span></div>'
         f'<div class="hero-stat-item"><b>{median_all}</b><span>Median Harga Keseluruhan</span></div>'
