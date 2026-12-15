@@ -419,7 +419,7 @@ def navbar():
     st.markdown("""
     <div class="top-navbar">
         <div class="brand-logo">
-            <span>🏠 RumahJogja<span style="color:#60A5FA;">AI</span></span>
+            <span>🏠 RumahJogja<span style="color:#60A5FA;"></span></span>
             <span class="brand-badge">Data Rumah123 • DIY</span>
         </div>
         <div class="nav-links">
@@ -670,7 +670,7 @@ def cek_segmen():
     navbar()
     st.markdown("""
     <div class="hero-box" style="padding: 26px 32px;">
-        <div class="hero-tag">🧮 Kalkulator & Prediksi AI</div>
+        <div class="hero-tag">🧮 Kalkulator & Prediksi </div>
         <h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen & Kewajaran Harga Rumah</h1>
         <p class="hero-sub">Masukkan spesifikasi rumah untuk mengetahui masuk ke segmen Ekonomis, Menengah, atau Premium.</p>
     </div>
