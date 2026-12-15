@@ -213,7 +213,17 @@ html, body, [class*="css"] {
 .prop-loc {
     font-size: 0.82rem;
     color: #64748B;
-    margin: 2px 0 10px 0;
+    margin: 2px 0 8px 0;
+}
+.prop-note {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #92400E;
+    background: #FEF3C7;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 8px;
 }
 .prop-specs-line {
     font-size: 0.78rem;
@@ -226,7 +236,7 @@ html, body, [class*="css"] {
     gap: 8px;
 }
 
-/* Banner Open House / Showcase */
+/* Banner Rekomendasi */
 .showcase-banner {
     background: linear-gradient(135deg, #FCE7F3 0%, #EFF6FF 100%);
     border: 1px solid #DBEAFE;
@@ -312,7 +322,7 @@ def rupiah(x):
 
 @st.cache_data
 def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
-    """Menghasilkan data URI gambar ilustrasi rumah otomatis sesuai segmen & gaya fasad."""
+    """Menghasilkan gambar ilustrasi rumah otomatis sesuai segmen & gaya fasad."""
     tema = {
         "Ekonomis": {
             "langit1": "#CCFBF1", "langit2": "#E0F2FE", "atap": "#0F766E",
@@ -345,33 +355,24 @@ def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
         </linearGradient>
       </defs>
       <rect width="480" height="220" fill="url(#sky)"/>
-      <!-- Awan & dekorasi -->
       <circle cx="390" cy="42" r="24" fill="#FFFFFF" opacity="0.7"/>
       <circle cx="412" cy="46" r="18" fill="#FFFFFF" opacity="0.7"/>
-      <!-- Taman / halaman -->
       <rect x="0" y="126" width="480" height="94" fill="{tema['tanah']}" opacity="0.65"/>
       <polygon points="0,145 480,126 480,220 0,220" fill="#DCFCE7" opacity="0.7"/>
-      <!-- Pohon -->
       <rect x="66" y="104" width="8" height="26" rx="3" fill="#78350F"/>
       <circle cx="70" cy="92" r="22" fill="#22C55E"/>
       <rect x="405" y="106" width="8" height="24" rx="3" fill="#78350F"/>
       <circle cx="409" cy="94" r="20" fill="#16A34A"/>
-      <!-- Badan rumah -->
       <rect x="145" y="{lantai_y}" width="190" height="{tinggi_dinding}" rx="6" fill="{tema['dinding']}" stroke="#CBD5E1" stroke-width="2"/>
-      <!-- Atap miring modern -->
       <polygon points="132,{lantai_y + 2} 240,{max(16, lantai_y - 34)} 348,{lantai_y + 2}" fill="{tema['atap']}"/>
       <polygon points="240,{max(16, lantai_y - 34)} 348,{lantai_y + 2} 366,{lantai_y + 2} 248,{max(16, lantai_y - 34)}" fill="{tema['aksen']}" opacity="0.85"/>
-      <!-- Pintu & Jendela -->
       <rect x="172" y="92" width="26" height="34" rx="4" fill="{tema['aksen']}"/>
       <rect x="214" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>
       <rect x="272" y="88" width="42" height="22" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="1.5"/>
       {"<rect x='172' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/><rect x='224' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/><rect x='276' y='64' width='36' height='18' rx='3' fill='#BAE6FD' stroke='#64748B' stroke-width='1.5'/>" if dua_lantai else ""}
-      <!-- Jalur masuk / carport -->
       <polygon points="175,126 195,126 175,185 130,185" fill="#E2E8F0"/>
-      <!-- Badge pojok kiri atas -->
       <rect x="14" y="14" width="142" height="26" rx="13" fill="#0F172A" opacity="0.78"/>
       <text x="85" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="bold">{label_aman}</text>
-      <!-- Label lokasi pojok bawah -->
       <rect x="14" y="182" width="195" height="24" rx="12" fill="#FFFFFF" opacity="0.92"/>
       <text x="24" y="198" fill="#0F172A" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Jogja • {kec_aman}</text>
     </svg>"""
@@ -419,15 +420,15 @@ def navbar():
     st.markdown("""
     <div class="top-navbar">
         <div class="brand-logo">
-            <span>🏠 RumahJogja<span style="color:#60A5FA;"></span></span>
+            <span>🏠 Rumah<span style="color:#60A5FA;">Jogja</span></span>
             <span class="brand-badge">Data Rumah123 • DIY</span>
         </div>
         <div class="nav-links">
             <span>Peta Harga Properti</span>
             <span>•</span>
-            <span>Segmentasi K-Means</span>
+            <span>Segmentasi Hunian</span>
             <span>•</span>
-            <span>Simulasi Segmen</span>
+            <span>Cek Segmen</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -555,7 +556,7 @@ def cari_rumah():
     <div class="hero-box" style="padding: 26px 32px;">
         <div class="hero-tag">🔎 Pencarian Properti</div>
         <h1 class="hero-title" style="font-size:1.85rem;">Cari Rumah Sesuai Budget & Spesifikasi</h1>
-        <p class="hero-sub">Jelajahi katalog properti bergambar otomatis berdasarkan segmen, spesifikasi ruangan, dan lokasi di Jogja.</p>
+        <p class="hero-sub">Jelajahi katalog properti bergambar berdasarkan segmen, spesifikasi ruangan, dan lokasi di Jogja.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -569,11 +570,19 @@ def cari_rumah():
     with c4:
         urutkan = st.selectbox("Urutkan", ["Termurah", "Termahal", "Tanah Terluas"])
 
+    sembunyikan_lb_lebih = st.checkbox(
+        "Sembunyikan data yang Luas Bangunannya melebihi Luas Tanah (LB > LT)",
+        value=False,
+    )
+
     if kata_kunci.strip():
         d = d[d["kecamatan"].str.contains(kata_kunci, case=False, na=False) |
               d["kabupaten"].str.contains(kata_kunci, case=False, na=False)]
 
     d = d[(d["bed"] >= min_kt) & (d["bath"] >= min_km)]
+
+    if sembunyikan_lb_lebih:
+        d = d[d["building_area_num"] <= d["surface_area_num"]]
 
     if urutkan == "Termurah":
         d = d.sort_values("price_num", ascending=True)
@@ -597,6 +606,8 @@ def cari_rumah():
                 img_src = ilustrasi_rumah_svg(row["segmen"], row["kecamatan"], idx)
                 judul_rumah = html.escape(f"Rumah {row['segmen']} di {row['kecamatan']}")
                 lokasi_rumah = html.escape(f"{row['kecamatan']}, {row['kabupaten']}")
+                lb_lebih = row["building_area_num"] > row["surface_area_num"]
+                catatan_html = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih else ""
                 with cols[idx % 4]:
                     st.markdown(f"""
                     <div class="prop-card">
@@ -608,6 +619,7 @@ def cari_rumah():
                             </div>
                             <div class="prop-title">{judul_rumah}</div>
                             <div class="prop-loc">{lokasi_rumah}</div>
+                            {catatan_html}
                             <div class="prop-specs-line">
                                 <span>🛏️ {int(row['bed'])}</span>
                                 <span>🚿 {int(row['bath'])}</span>
@@ -619,7 +631,6 @@ def cari_rumah():
                     </div>
                     """, unsafe_allow_html=True)
 
-            # Bagian Highlight / Rekomendasi per Segmen (ala Open House / Pilihan Terbaik)
             if not d.empty:
                 st.markdown("""
                 <div class="showcase-banner">
@@ -637,6 +648,8 @@ def cari_rumah():
                     p_cols = st.columns(len(pilihan))
                     for idx, (p_col, item) in enumerate(zip(p_cols, pilihan)):
                         img_p = ilustrasi_rumah_svg(item["segmen"], item["kecamatan"], idx + 3)
+                        lb_lebih_p = item["building_area_num"] > item["surface_area_num"]
+                        catatan_p = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih_p else ""
                         with p_col:
                             st.markdown(f"""
                             <div class="prop-card">
@@ -645,6 +658,7 @@ def cari_rumah():
                                     <div class="prop-price">{rupiah(item['price_num'])}</div>
                                     <div class="prop-title">Hunian {html.escape(item['segmen'])} • {html.escape(item['kecamatan'])}</div>
                                     <div class="prop-loc">{html.escape(item['kecamatan'])}, {html.escape(item['kabupaten'])}</div>
+                                    {catatan_p}
                                     <div class="prop-specs-line">
                                         <span>🛏️ {int(item['bed'])}</span>
                                         <span>🚿 {int(item['bath'])}</span>
@@ -670,7 +684,7 @@ def cek_segmen():
     navbar()
     st.markdown("""
     <div class="hero-box" style="padding: 26px 32px;">
-        <div class="hero-tag">🧮 Kalkulator & Prediksi </div>
+        <div class="hero-tag">🧮 Kalkulator & Prediksi Segmen</div>
         <h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen & Kewajaran Harga Rumah</h1>
         <p class="hero-sub">Masukkan spesifikasi rumah untuk mengetahui masuk ke segmen Ekonomis, Menengah, atau Premium.</p>
     </div>
@@ -700,7 +714,7 @@ def cek_segmen():
     with ka_info:
         st.markdown(f"""
         <div class="segmen-card" style="border-left: 6px solid {WARNA[hasil]};">
-            <span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Prediksi Model</span>
+            <span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Prediksi Klaster</span>
             <div class="segmen-price">Rumah ini masuk segmen {hasil}</div>
             <div class="segmen-meta">{DESKRIPSI_SEGMEN[hasil]}</div>
         </div>
