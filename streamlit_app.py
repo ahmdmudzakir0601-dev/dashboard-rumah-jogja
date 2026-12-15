@@ -96,7 +96,7 @@ html, body, [class*="css"] {
 .hero-sub {
     font-size: 0.98rem;
     color: #E2ECFF;
-    max-width: 700px;
+    max-width: 720px;
     margin-bottom: 0;
 }
 .hero-stats {
@@ -234,20 +234,35 @@ section[data-testid="stSidebar"] {
 </style>
 """, unsafe_allow_html=True)
 
-# ================= KONFIGURASI & DATA =================
-FITUR = ["price_num_log", "surface_area_num_log", "price_per_m2_log",
-         "building_land_ratio", "bed", "bath", "carport"]
+# ================= KONFIGURASI & DATA (SELARAS LAPORAN EDA & MODELLING) =================
+# 7 fitur final hasil seleksi EDA Minggu 12 (building_area_num_log dibuang karena r=0,856 dengan price_num_log)
+FITUR = [
+    "price_num_log",
+    "surface_area_num_log",
+    "price_per_m2_log",
+    "building_land_ratio",
+    "bed",
+    "bath",
+    "carport",
+]
 NAMA = ["Ekonomis", "Menengah", "Premium"]
 WARNA = {"Ekonomis": "#0D9488", "Menengah": "#2563EB", "Premium": "#7C3AED"}
 DESKRIPSI_SEGMEN = {
-    "Ekonomis": "Hunian terjangkau & kompak untuk keluarga muda",
-    "Menengah": "Keseimbangan luas bangunan & lokasi strategis",
-    "Premium": "Hunian luas, fasilitas lengkap & kawasan elite",
+    "Ekonomis": "Hunian terjangkau & kompak (median Rp650 jt, LT 100 m², LB 64 m², 2 KT, 1 KM)",
+    "Menengah": "Hunian keluarga & bertingkat (median Rp1,79 M, LT 135 m², LB 142,5 m², 3 KT, 3 KM)",
+    "Premium": "Hunian luas & harga tinggi (median Rp3,87 M, LT 383 m², LB 250 m², 5 KT, 4 KM, 2 Carport)",
 }
-KOLOM = {"kecamatan": "Kecamatan", "kabupaten": "Kabupaten", "segmen": "Segmen",
-         "price_num": "Harga (Rp)", "surface_area_num": "Luas tanah (m²)",
-         "building_area_num": "Luas bangunan (m²)", "bed": "Kamar tidur",
-         "bath": "Kamar mandi", "carport": "Carport"}
+KOLOM = {
+    "kecamatan": "Kecamatan",
+    "kabupaten": "Kabupaten",
+    "segmen": "Segmen",
+    "price_num": "Harga (Rp)",
+    "surface_area_num": "Luas tanah (m²)",
+    "building_area_num": "Luas bangunan (m²)",
+    "bed": "Kamar tidur",
+    "bath": "Kamar mandi",
+    "carport": "Carport",
+}
 
 KOORDINAT = {
     "Ngaglik": (-7.718, 110.400), "Depok": (-7.762, 110.395), "Sleman": (-7.690, 110.345),
@@ -302,7 +317,7 @@ def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
 
     kec_aman = html.escape(str(kecamatan))
     label_aman = html.escape(tema["label"])
-    dua_lantai = (segmen == "Premium") or (varian % 2 == 1)
+    dua_lantai = (segmen in ["Menengah", "Premium"]) or (varian % 2 == 1)
     lantai_y = 52 if dua_lantai else 76
     tinggi_dinding = 74 if dua_lantai else 50
     jendela_atas = (
@@ -348,12 +363,13 @@ def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
 @st.cache_resource
 def muat():
     df = pd.read_csv("rumah123_yogya_clean_new.csv")
+    # Koreksi inkonsistensi pencatatan wilayah pada data mentah situs properti
     salah = df["kecamatan"].isin(["Maguwoharjo", "Sleman"])
     df.loc[salah, "kabupaten"] = "Sleman"
 
     scaler = StandardScaler()
     X = scaler.fit_transform(df[FITUR])
-    model = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X)
+    model = KMeans(n_clusters=3, init="k-means++", n_init=10, random_state=42).fit(X)
     urut = df.groupby(model.labels_)["price_num"].median().sort_values().index
     nama = dict(zip(urut, NAMA))
     df["segmen"] = [nama[i] for i in model.labels_]
@@ -364,17 +380,23 @@ def muat():
 def evaluasi(X):
     baris = []
     for k in range(2, 11):
-        m = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+        m = KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=42).fit(X)
         baris.append((k, m.inertia_, silhouette_score(X, m.labels_)))
     uji_k = pd.DataFrame(baris, columns=["k", "Inertia", "Silhouette"])
 
-    label = {"K-Means": KMeans(3, n_init=10, random_state=42).fit_predict(X),
-             "Hierarchical (Ward)": AgglomerativeClustering(3).fit_predict(X)}
+    label = {
+        "K-Means": KMeans(n_clusters=3, init="k-means++", n_init=10, random_state=42).fit_predict(X),
+        "Hierarchical (Ward)": AgglomerativeClustering(n_clusters=3, linkage="ward", metric="euclidean").fit_predict(X),
+    }
     banding = pd.DataFrame([
-        {"Algoritma": a, "Silhouette": silhouette_score(X, l),
-         "Davies-Bouldin": davies_bouldin_score(X, l),
-         "Calinski-Harabasz": calinski_harabasz_score(X, l)}
-        for a, l in label.items()])
+        {
+            "Algoritma": a,
+            "Silhouette Score": silhouette_score(X, l),
+            "Davies-Bouldin Index": davies_bouldin_score(X, l),
+            "Calinski-Harabasz Index": calinski_harabasz_score(X, l),
+        }
+        for a, l in label.items()
+    ])
     return uji_k, banding
 
 
@@ -386,12 +408,12 @@ def navbar():
         '<div class="top-navbar">'
         '<div class="brand-logo">'
         '<span>🏠 Rumah<span style="color:#60A5FA;">Jogja</span></span>'
-        '<span class="brand-badge">Data Rumah123 • DIY</span>'
+        '<span class="brand-badge">Rumah123 • 1.435 Listing DIY</span>'
         '</div>'
         '<div class="nav-links">'
         '<span>Peta Harga Properti</span><span>•</span>'
-        '<span>Segmentasi Hunian</span><span>•</span>'
-        '<span>Cek Segmen</span>'
+        '<span>K-Means (k = 3)</span><span>•</span>'
+        '<span>7 Fitur Ter-Scaling</span>'
         '</div>'
         '</div>',
         unsafe_allow_html=True,
@@ -411,14 +433,14 @@ def saring():
     a, b = st.sidebar.slider("Rentang Harga (Juta Rp)", lo, hi, (lo, hi))
     hasil = d[d["price_num"].between(a * 1e6 - 1, b * 1e6 + 1)]
     st.sidebar.divider()
-    st.sidebar.info(f"Menampilkan **{len(hasil):,}** dari **{len(df):,}** properti di DIY.")
+    st.sidebar.info(f"Menampilkan **{len(hasil):,}** dari **{len(df):,}** listing bersih di DIY.")
     return hasil
 
 
 def peta_jogja(d):
     st.markdown(
         '<div class="map-strip">'
-        '<div>📍 <b>Peta Harga Properti DIY</b> — Jelajahi sebaran segmen dan median harga per kecamatan di Yogyakarta</div>'
+        '<div>📍 <b>Peta Persebaran Segmen & Harga Properti DIY</b> — Profil wilayah berdasarkan kecamatan (1.435 listing bersih)</div>'
         '<div style="font-size:0.82rem;color:#2563EB;">Interaktif • Zoom & Hover</div>'
         '</div>',
         unsafe_allow_html=True,
@@ -428,8 +450,11 @@ def peta_jogja(d):
     with col_mode:
         mode = st.radio("Mode pewarnaan peta:", ["Segmen terbanyak", "Median harga"], horizontal=True)
 
-    g = d.groupby("kecamatan").agg(jumlah=("price_num", "size"), median=("price_num", "median"),
-                                   dominan=("segmen", lambda x: x.mode().iat[0]))
+    g = d.groupby("kecamatan").agg(
+        jumlah=("price_num", "size"),
+        median=("price_num", "median"),
+        dominan=("segmen", lambda x: x.mode().iat[0]),
+    )
     porsi = pd.crosstab(d["kecamatan"], d["segmen"]).reindex(columns=NAMA, fill_value=0)
     g = g.join(porsi).reset_index()
     g = g[g["kecamatan"].isin(KOORDINAT)]
@@ -438,20 +463,26 @@ def peta_jogja(d):
     g["Median harga"] = g["median"].map(rupiah)
     g["Harga (M)"] = g["median"] / 1e9
 
-    opsi = dict(lat="lat", lon="lon", size="jumlah", size_max=42, zoom=10, height=540,
-                center={"lat": -7.79, "lon": 110.37}, hover_name="kecamatan",
-                hover_data={"jumlah": True, "Median harga": True, "Ekonomis": True,
-                            "Menengah": True, "Premium": True, "lat": False, "lon": False,
-                            "Harga (M)": False, "dominan": False},
-                map_style="carto-positron")
+    opsi = dict(
+        lat="lat", lon="lon", size="jumlah", size_max=42, zoom=10, height=540,
+        center={"lat": -7.79, "lon": 110.37}, hover_name="kecamatan",
+        hover_data={
+            "jumlah": True, "Median harga": True, "Ekonomis": True,
+            "Menengah": True, "Premium": True, "lat": False, "lon": False,
+            "Harga (M)": False, "dominan": False,
+        },
+        map_style="carto-positron",
+    )
     if mode == "Segmen terbanyak":
-        fig = px.scatter_map(g, color="dominan", color_discrete_map=WARNA,
-                             category_orders={"dominan": NAMA}, labels={"dominan": "Segmen Dominan"}, **opsi)
+        fig = px.scatter_map(
+            g, color="dominan", color_discrete_map=WARNA,
+            category_orders={"dominan": NAMA}, labels={"dominan": "Segmen Dominan"}, **opsi
+        )
     else:
         fig = px.scatter_map(g, color="Harga (M)", color_continuous_scale="Blues", **opsi)
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="white")
     st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": True})
-    st.caption("Catatan: Ukuran lingkaran mewakili jumlah listing properti. Koordinat merupakan titik tengah perkiraan kecamatan/kawasan.")
+    st.caption("Catatan: Ukuran lingkaran mewakili jumlah listing. Koordinat merupakan titik tengah perkiraan kecamatan/kawasan (bukan input jarak clustering).")
 
 
 def peta_segmen():
@@ -463,9 +494,9 @@ def peta_segmen():
 
     st.markdown(
         f'<div class="hero-box">'
-        f'<div class="hero-tag">✨ Eksplorasi Pasar Properti Yogyakarta</div>'
-        f'<h1 class="hero-title">Temukan Segmen Rumah Impianmu di Jogja</h1>'
-        f'<p class="hero-sub">Analisis pemetaan harga, luas bangunan, dan klasterisasi hunian berbasis data listing rumah123.com untuk membantu keputusan beli maupun investasi properti.</p>'
+        f'<div class="hero-tag">✨ Segmentasi Pasar Properti DIY • K-Means (k = 3)</div>'
+        f'<h1 class="hero-title">Segmentasi Pasar Rumah di Daerah Istimewa Yogyakarta</h1>'
+        f'<p class="hero-sub">Analisis 1.435 listing rumah bersih dari rumah123.com menggunakan 7 fitur ter-scaling (StandardScaler) dengan profil wilayah berbasis kecamatan.</p>'
         f'<div class="hero-stats">'
         f'<div class="hero-stat-item"><b>{len(d):,}</b><span>Listing Sesuai Filter</span></div>'
         f'<div class="hero-stat-item"><b>{median_all}</b><span>Median Harga Keseluruhan</span></div>'
@@ -484,7 +515,7 @@ def peta_segmen():
         porsi = (len(x) / len(d) * 100) if len(d) else 0
         kolom.markdown(
             f'<div class="segmen-card" style="border-top: 4px solid {WARNA[n]};">'
-            f'<span class="segmen-pill" style="background:{WARNA[n]};">{n} • {porsi:.0f}%</span>'
+            f'<span class="segmen-pill" style="background:{WARNA[n]};">{n} • {porsi:.1f}%</span>'
             f'<div class="segmen-price">{harga}</div>'
             f'<div class="segmen-meta"><b>{len(x):,} unit</b> • Median harga segmen</div>'
             f'<div style="font-size:0.78rem;color:#64748B;margin-top:8px;">{DESKRIPSI_SEGMEN[n]}</div>'
@@ -497,19 +528,23 @@ def peta_segmen():
     st.markdown("### 📊 Analisis Perbandingan Harga & Wilayah")
     kiri, kanan = st.columns(2)
     with kiri:
-        fig = px.scatter(d, x="surface_area_num", y="price_num", color="segmen",
-                         color_discrete_map=WARNA, category_orders={"segmen": NAMA},
-                         hover_data=["kecamatan"], labels=KOLOM, log_x=True, log_y=True,
-                         title="Korelasi Luas Tanah & Harga (Skala Log)")
+        fig = px.scatter(
+            d, x="surface_area_num", y="price_num", color="segmen",
+            color_discrete_map=WARNA, category_orders={"segmen": NAMA},
+            hover_data=["kecamatan"], labels=KOLOM, log_x=True, log_y=True,
+            title="Hubungan Luas Tanah & Harga per Segmen (Skala Log)",
+        )
         fig.update_layout(plot_bgcolor="white", paper_bgcolor="white")
         st.plotly_chart(fig, use_container_width=True)
 
     with kanan:
         top = d["kecamatan"].value_counts().head(10).index
         hitung = d[d["kecamatan"].isin(top)].groupby(["kecamatan", "segmen"]).size().reset_index(name="Jumlah")
-        fig = px.bar(hitung, x="Jumlah", y="kecamatan", color="segmen", color_discrete_map=WARNA,
-                     category_orders={"segmen": NAMA, "kecamatan": list(top)}, labels=KOLOM,
-                     title="Top 10 Kecamatan dengan Listing Terbanyak")
+        fig = px.bar(
+            hitung, x="Jumlah", y="kecamatan", color="segmen", color_discrete_map=WARNA,
+            category_orders={"segmen": NAMA, "kecamatan": list(top)}, labels=KOLOM,
+            title="Komposisi Segmen pada Top 10 Kecamatan Terbanyak",
+        )
         fig.update_layout(plot_bgcolor="white", paper_bgcolor="white")
         st.plotly_chart(fig, use_container_width=True)
 
@@ -520,16 +555,16 @@ def cari_rumah():
 
     st.markdown(
         '<div class="hero-box" style="padding: 26px 32px;">'
-        '<div class="hero-tag">🔎 Pencarian Properti</div>'
+        '<div class="hero-tag">🔎 Pencarian Listing Properti</div>'
         '<h1 class="hero-title" style="font-size:1.85rem;">Cari Rumah Sesuai Budget & Spesifikasi</h1>'
-        '<p class="hero-sub">Jelajahi katalog properti bergambar berdasarkan segmen, spesifikasi ruangan, dan lokasi di Jogja.</p>'
+        '<p class="hero-sub">Jelajahi listing rumah pada dataset bersih (1.435 baris) berdasarkan segmen K-Means, spesifikasi ruangan, dan lokasi di DIY.</p>'
         '</div>',
         unsafe_allow_html=True,
     )
 
     c1, c2, c3, c4 = st.columns([3, 1.5, 1.5, 1.5])
     with c1:
-        kata_kunci = st.text_input("Cari lokasi / kecamatan", placeholder="Contoh: Ngaglik, Depok, Seturan, Sleman...")
+        kata_kunci = st.text_input("Cari lokasi / kecamatan", placeholder="Contoh: Ngaglik, Depok, Mlati, Kalasan...")
     with c2:
         min_kt = st.number_input("Min. Kamar Tidur", 1, int(df["bed"].max()), 1)
     with c3:
@@ -538,13 +573,15 @@ def cari_rumah():
         urutkan = st.selectbox("Urutkan", ["Termurah", "Termahal", "Tanah Terluas"])
 
     sembunyikan_lb_lebih = st.checkbox(
-        "Sembunyikan data yang Luas Bangunannya melebihi Luas Tanah (LB > LT)",
+        "Sembunyikan listing dengan Luas Bangunan > Luas Tanah (rumah bertingkat / rasio B/L > 1)",
         value=False,
     )
 
     if kata_kunci.strip():
-        d = d[d["kecamatan"].str.contains(kata_kunci, case=False, na=False) |
-              d["kabupaten"].str.contains(kata_kunci, case=False, na=False)]
+        d = d[
+            d["kecamatan"].str.contains(kata_kunci, case=False, na=False)
+            | d["kabupaten"].str.contains(kata_kunci, case=False, na=False)
+        ]
 
     d = d[(d["bed"] >= min_kt) & (d["bath"] >= min_km)]
 
@@ -574,7 +611,7 @@ def cari_rumah():
                 judul_rumah = html.escape(f"Rumah {row['segmen']} di {row['kecamatan']}")
                 lokasi_rumah = html.escape(f"{row['kecamatan']}, {row['kabupaten']}")
                 lb_lebih = row["building_area_num"] > row["surface_area_num"]
-                catatan_html = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih else ""
+                catatan_html = '<div class="prop-note">🏢 LB &gt; LT (rumah bertingkat / rasio &gt; 1)</div>' if lb_lebih else ""
                 with cols[idx % 4]:
                     with st.container(border=True):
                         st.markdown(
@@ -597,9 +634,9 @@ def cari_rumah():
             if not d.empty:
                 st.markdown(
                     '<div class="showcase-banner">'
-                    '<span class="showcase-badge">⭐ PILIHAN TERBAIK PER SEGMEN</span>'
-                    '<div style="font-size:1.35rem;font-weight:800;color:#0F172A;">Rekomendasi Hunian di Tiap Klaster</div>'
-                    '<div style="font-size:0.88rem;color:#475569;">Contoh properti representatif dari hasil filter saat ini</div>'
+                    '<span class="showcase-badge">⭐ PROFIL REPRESENTATIF PER KLASTER</span>'
+                    '<div style="font-size:1.35rem;font-weight:800;color:#0F172A;">Contoh Listing di Tiap Segmen</div>'
+                    '<div style="font-size:0.88rem;color:#475569;">Satu contoh listing dari hasil filter saat ini untuk tiap segmen K-Means</div>'
                     '</div>',
                     unsafe_allow_html=True,
                 )
@@ -613,13 +650,13 @@ def cari_rumah():
                     for idx, (p_col, item) in enumerate(zip(p_cols, pilihan)):
                         img_p = ilustrasi_rumah_svg(item["segmen"], item["kecamatan"], idx + 3)
                         lb_lebih_p = item["building_area_num"] > item["surface_area_num"]
-                        catatan_p = '<div class="prop-note">⚠️ LB &gt; LT (2+ lantai / cek data)</div>' if lb_lebih_p else ""
+                        catatan_p = '<div class="prop-note">🏢 LB &gt; LT (rumah bertingkat / rasio &gt; 1)</div>' if lb_lebih_p else ""
                         with p_col:
                             with st.container(border=True):
                                 st.markdown(
-                                    f'<img src="{img_p}" class="prop-img" alt="Rekomendasi {html.escape(str(item["segmen"]))}"/>'
+                                    f'<img src="{img_p}" class="prop-img" alt="Contoh {html.escape(str(item["segmen"]))}"/>'
                                     f'<div class="prop-price" style="margin-top:10px;">{rupiah(item["price_num"])}</div>'
-                                    f'<div class="prop-title">Hunian {html.escape(str(item["segmen"]))} • {html.escape(str(item["kecamatan"]))}</div>'
+                                    f'<div class="prop-title">Segmen {html.escape(str(item["segmen"]))} • {html.escape(str(item["kecamatan"]))}</div>'
                                     f'<div class="prop-loc">{html.escape(str(item["kecamatan"]))}, {html.escape(str(item["kabupaten"]))}</div>'
                                     f'{catatan_p}',
                                     unsafe_allow_html=True,
@@ -643,9 +680,9 @@ def cek_segmen():
     navbar()
     st.markdown(
         '<div class="hero-box" style="padding: 26px 32px;">'
-        '<div class="hero-tag">🧮 Kalkulator & Prediksi Segmen</div>'
-        '<h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen & Kewajaran Harga Rumah</h1>'
-        '<p class="hero-sub">Masukkan spesifikasi rumah untuk mengetahui masuk ke segmen Ekonomis, Menengah, atau Premium beserta alasan klasifikasinya.</p>'
+        '<div class="hero-tag">🧮 Simulasi Jarak Klaster • 7 Fitur Ter-Scaling</div>'
+        '<h1 class="hero-title" style="font-size:1.85rem;">Cek Segmen Rumah Berdasarkan Model K-Means</h1>'
+        '<p class="hero-sub">Prediksi dihitung dari jarak Euclidean ke pusat 3 klaster pada 7 fitur yang distandardisasi dengan StandardScaler (bukan aturan tunggal harga atau luas tanah).</p>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -660,21 +697,27 @@ def cek_segmen():
         bath = b.number_input("Jumlah Kamar Mandi", 1, 7, 2)
         carport = b.number_input("Kapasitas Carport", 0, 4, 1)
 
+    harga_m2_eff = batas(harga / bangunan, "price_per_m2")
+    rasio_bl_eff = batas(bangunan / tanah, "building_land_ratio")
+
     baru = pd.DataFrame([{
         "price_num_log": np.log(harga),
         "surface_area_num_log": np.log(tanah),
-        "price_per_m2_log": np.log(batas(harga / bangunan, "price_per_m2")),
-        "building_land_ratio": batas(bangunan / tanah, "building_land_ratio"),
-        "bed": bed, "bath": bath, "carport": carport}])
+        "price_per_m2_log": np.log(harga_m2_eff),
+        "building_land_ratio": rasio_bl_eff,
+        "bed": bed,
+        "bath": bath,
+        "carport": carport,
+    }])
 
     X_baru = scaler.transform(baru[FITUR])
     cluster_idx = model.predict(X_baru)[0]
     hasil = nama[cluster_idx]
 
-    # Hitung jarak Euclidean ke masing-masing pusat klaster (centroid)
-    jarak_klaster = {}
-    for cid, seg_nama in nama.items():
-        jarak_klaster[seg_nama] = float(np.linalg.norm(X_baru[0] - model.cluster_centers_[cid]))
+    jarak_klaster = {
+        seg_nama: float(np.linalg.norm(X_baru[0] - model.cluster_centers_[cid]))
+        for cid, seg_nama in nama.items()
+    }
 
     ka_img, ka_info = st.columns([1, 2.5])
     with ka_img:
@@ -682,7 +725,7 @@ def cek_segmen():
     with ka_info:
         st.markdown(
             f'<div class="segmen-card" style="border-left: 6px solid {WARNA[hasil]};">'
-            f'<span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Prediksi Klaster</span>'
+            f'<span class="segmen-pill" style="background:{WARNA[hasil]};">Hasil Klasterisasi K-Means</span>'
             f'<div class="segmen-price">Rumah ini masuk segmen {hasil}</div>'
             f'<div class="segmen-meta">{DESKRIPSI_SEGMEN[hasil]}</div>'
             f'</div>',
@@ -696,35 +739,37 @@ def cek_segmen():
         kolom.metric(label, fmt(nilai), f"{(nilai / m - 1) * 100:+.0f}% dibanding median {hasil}",
                      delta_color="off")
 
-    # ================= PENJELASAN KENAPA MASUK KE SEGMEN TERSEBUT =================
     st.markdown("### 💡 Kenapa Rumah Ini Masuk Segmen Tersebut?")
-    med_all = df.groupby("segmen")[["price_num", "surface_area_num", "building_area_num", "bed", "bath", "carport"]].median().reindex(NAMA)
+    med_all = (
+        df.groupby("segmen")[["price_num", "price_per_m2", "surface_area_num", "building_area_num", "building_land_ratio", "bed", "bath", "carport"]]
+        .median()
+        .reindex(NAMA)
+    )
     p_prem = med_all.loc["Premium"]
 
     alasan_utama = (
-        f"Model **K-Means (3 klaster)** tidak hanya menilai dari harga saja, melainkan menghitung kemiripan gabungan **7 fitur sekaligus** "
-        f"(harga, luas tanah, harga per m² bangunan, rasio bangunan/tanah, kamar tidur, kamar mandi, dan carport) yang sudah distandardisasi."
+        "Model **K-Means (`k = 3`)** menghitung jarak Euclidean gabungan pada **7 fitur ter-scaling** "
+        "(`price_num_log`, `surface_area_num_log`, `price_per_m2_log`, `building_land_ratio`, `bed`, `bath`, dan `carport`) "
+        "setelah `StandardScaler`—bukan sekadar ambang batas satu fitur seperti harga atau luas tanah saja."
     )
     if hasil != "Premium" and harga >= p_prem["price_num"]:
         alasan_khusus = (
-            f"Meskipun **harga input ({rupiah(harga)})** sudah setara atau di atas median **Premium ({rupiah(p_prem['price_num'])})**, "
-            f"spesifikasi fisik rumah ini (**LT {tanah:.0f} m², LB {bangunan:.0f} m², {bed} KT, {bath} KM, {carport} Carport**) "
-            f"masih jauh lebih kecil dibandingkan profil khas rumah **Premium** (median **LT {p_prem['surface_area_num']:.0f} m², "
-            f"LB {p_prem['building_area_num']:.0f} m², {p_prem['bed']:.0f} KT, {p_prem['bath']:.0f} KM, {p_prem['carport']:.0f} Carport**). "
-            f"Karena 6 dari 7 indikatornya lebih dekat ke pusat klaster **{hasil}**, model mengelompokkannya ke **{hasil}**."
+            f"Meskipun **harga input ({rupiah(harga)})** berada di atas median **Premium ({rupiah(p_prem['price_num'])})**, "
+            f"profil fisik/kapasitas ruangnya (**LT {tanah:.0f} m², LB {bangunan:.0f} m², {bed} KT, {bath} KM, {carport} Carport**) "
+            f"masih jauh dari profil median **Premium** (median **LT {p_prem['surface_area_num']:.0f} m², LB {p_prem['building_area_num']:.0f} m², "
+            f"{p_prem['bed']:.0f} KT, {p_prem['bath']:.0f} KM, {p_prem['carport']:.0f} Carport**), sehingga jarak totalnya paling dekat ke pusat **{hasil}**."
         )
     else:
         alasan_khusus = (
-            f"Kombinasi harga (**{rupiah(harga)}**), luas tanah (**{tanah:.0f} m²**), luas bangunan (**{bangunan:.0f} m²**), "
-            f"serta jumlah kamar (**{bed} KT / {bath} KM / {carport} Carport**) memiliki jarak paling dekat ke pusat klaster **{hasil}**."
+            f"Gabungan fitur input (**{rupiah(harga)}**, **LT {tanah:.0f} m²**, **LB {bangunan:.0f} m²**, rasio B/L **{rasio_bl_eff:.2f}**, "
+            f"**{bed} KT**, **{bath} KM**, **{carport} Carport**) memiliki jarak Euclidean terkecil ke pusat klaster **{hasil}**."
         )
 
     st.info(f"{alasan_utama}\n\n{alasan_khusus}")
 
-    # Jarak ke masing-masing pusat segmen
     c_jarak = st.columns(3)
     for col_j, seg_n in zip(c_jarak, NAMA):
-        status = "Terdekat ✓" if seg_n == hasil else "Lebih jauh"
+        status = "Jarak Terdekat ✓" if seg_n == hasil else "Lebih jauh"
         col_j.metric(
             f"Jarak ke Pusat {seg_n}",
             f"{jarak_klaster[seg_n]:.2f}",
@@ -732,37 +777,38 @@ def cek_segmen():
             delta_color="normal" if seg_n == hasil else "off",
         )
 
-    # ================= RINGKASAN KRITERIA MASING-MASING SEGMEN =================
-    st.markdown("### 📋 Keterangan Karakteristik Tiap Segmen (Ekonomis, Menengah, Premium)")
+    st.markdown("### 📋 Profil Median Tiap Segmen pada Data Asli (1.435 Listing)")
     penjelasan_segmen = {
         "Ekonomis": (
-            "Masuk ke **Ekonomis** jika harga relatif terjangkau, luas tanah & bangunan kompak (rumah 1 lantai tipe standar), "
-            "serta jumlah kamar tidur, kamar mandi, dan carport minimal."
+            "Klaster dengan proporsi terbesar pada data DIY: harga terjangkau, lahan & bangunan kompak, "
+            "serta jumlah kamar tidur, kamar mandi, dan carport paling ringkas."
         ),
         "Menengah": (
-            "Masuk ke **Menengah** jika berada di kelas menengah secara gabungan: harga di kisaran menengah atau memiliki "
-            "luas tanah/bangunan sedang dengan rata-rata 3 kamar tidur dan 2 kamar mandi."
+            "Klaster hunian keluarga/bertingkat dengan harga menengah-atas, rasio bangunan terhadap lahan sekitar 1,03, "
+            "serta umumnya memiliki 3 kamar tidur dan 3 kamar mandi."
         ),
         "Premium": (
-            "Masuk ke **Premium** jika harga tinggi **diikuti** skala fisik rumah yang besar—tanah luas, bangunan bertingkat/lega, "
-            "serta banyak kamar tidur, kamar mandi, dan kapasitas carport lebih dari satu."
+            "Klaster hunian berharga tinggi dengan skala lahan dan bangunan paling luas, jumlah kamar tidur/mandi terbanyak, "
+            "serta carport lebih banyak."
         ),
     }
 
     cols_desc = st.columns(3)
     for col_d, seg_n in zip(cols_desc, NAMA):
         m_row = med_all.loc[seg_n]
+        jml_seg = int((df["segmen"] == seg_n).sum())
         with col_d:
             with st.container(border=True):
                 st.markdown(
-                    f'<span class="segmen-pill" style="background:{WARNA[seg_n]};">{seg_n}</span>',
+                    f'<span class="segmen-pill" style="background:{WARNA[seg_n]};">{seg_n} ({jml_seg} listing)</span>',
                     unsafe_allow_html=True,
                 )
                 st.markdown(penjelasan_segmen[seg_n])
                 st.caption(
-                    f"Median data: **{rupiah(m_row['price_num'])}** • "
+                    f"Median: **{rupiah(m_row['price_num'])}** • "
+                    f"Harga/m² **{rupiah(m_row['price_per_m2'])}** • "
                     f"LT **{m_row['surface_area_num']:.0f} m²** • "
-                    f"LB **{m_row['building_area_num']:.0f} m²** • "
+                    f"LB **{m_row['building_area_num']:.1f} m²** • "
                     f"**{m_row['bed']:.0f} KT / {m_row['bath']:.0f} KM / {m_row['carport']:.0f} Carport**"
                 )
 
@@ -771,9 +817,9 @@ def tentang_model():
     navbar()
     st.markdown(
         '<div class="hero-box" style="padding: 26px 32px;">'
-        '<div class="hero-tag">🧠 Dokumentasi Metodologi</div>'
-        '<h1 class="hero-title" style="font-size:1.85rem;">Tentang Model Clustering K-Means</h1>'
-        '<p class="hero-sub">K-Means dengan k = 3 menggunakan 7 fitur numerik properti yang telah distandardisasi dengan StandardScaler.</p>'
+        '<div class="hero-tag">📊 Evaluasi & Profil Klaster • Minggu 12 & 13</div>'
+        '<h1 class="hero-title" style="font-size:1.85rem;">Tentang Model Clustering (K-Means vs Hierarchical)</h1>'
+        '<p class="hero-sub">Dilatih pada 1.435 listing bersih dengan 7 fitur ter-scaling (StandardScaler), k = 3, init="k-means++", n_init=10, dan random_state=42.</p>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -781,22 +827,30 @@ def tentang_model():
     uji_k, banding = evaluasi(X)
     a, b = st.columns(2)
     with a:
-        fig1 = px.line(uji_k, x="k", y="Inertia", markers=True, title="Metode Elbow (Inertia)")
+        fig1 = px.line(uji_k, x="k", y="Inertia", markers=True, title="Elbow Method: Inertia / WCSS (k = 2 sampai 10)")
         fig1.update_layout(plot_bgcolor="white", paper_bgcolor="white")
         st.plotly_chart(fig1, use_container_width=True)
     with b:
-        fig2 = px.line(uji_k, x="k", y="Silhouette", markers=True, title="Analisis Silhouette Score")
+        fig2 = px.line(uji_k, x="k", y="Silhouette", markers=True, title="Silhouette Score (k = 2 sampai 10)")
         fig2.update_layout(plot_bgcolor="white", paper_bgcolor="white")
         st.plotly_chart(fig2, use_container_width=True)
 
-    st.subheader("Perbandingan K-Means vs Hierarchical Clustering (k = 3)")
+    st.subheader("Perbandingan K-Means vs Hierarchical Clustering (Ward, k = 3)")
     st.dataframe(banding.round(4), use_container_width=True, hide_index=True)
 
-    st.subheader("Karakteristik Median Tiap Segmen")
-    kol = ["price_num", "price_per_m2", "surface_area_num", "building_area_num", "bed", "bath", "carport"]
-    st.dataframe(df.groupby("segmen")[kol].median().reindex(NAMA)
-                 .rename(columns={**KOLOM, "price_per_m2": "Harga per m² bangunan (Rp)"}),
-                 use_container_width=True)
+    st.subheader("Profil Median Tiap Segmen pada Data Asli (1.435 Listing)")
+    kol = ["price_num", "price_per_m2", "surface_area_num", "building_area_num", "building_land_ratio", "bed", "bath", "carport"]
+    profil_df = (
+        df.groupby("segmen")[kol]
+        .median()
+        .reindex(NAMA)
+        .rename(columns={
+            **KOLOM,
+            "price_per_m2": "Harga per m² bangunan (Rp)",
+            "building_land_ratio": "Rasio B/L",
+        })
+    )
+    st.dataframe(profil_df, use_container_width=True)
 
 
 st.navigation([
