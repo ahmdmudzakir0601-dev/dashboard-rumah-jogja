@@ -235,7 +235,6 @@ section[data-testid="stSidebar"] {
 """, unsafe_allow_html=True)
 
 # ================= KONFIGURASI & DATA (SELARAS LAPORAN EDA & MODELLING) =================
-# 7 fitur final hasil seleksi EDA Minggu 12 (building_area_num_log dibuang karena r=0,856 dengan price_num_log)
 FITUR = [
     "price_num_log",
     "surface_area_num_log",
@@ -363,7 +362,6 @@ def ilustrasi_rumah_svg(segmen: str, kecamatan: str, varian: int = 0) -> str:
 @st.cache_resource
 def muat():
     df = pd.read_csv("rumah123_yogya_clean_new.csv")
-    # Koreksi inkonsistensi pencatatan wilayah pada data mentah situs properti
     salah = df["kecamatan"].isin(["Maguwoharjo", "Sleman"])
     df.loc[salah, "kabupaten"] = "Sleman"
 
@@ -476,10 +474,20 @@ def peta_jogja(d):
     if mode == "Segmen terbanyak":
         fig = px.scatter_map(
             g, color="dominan", color_discrete_map=WARNA,
-            category_orders={"dominan": NAMA}, labels={"dominan": "Segmen Dominan"}, **opsi
+            category_orders={"dominan": NAMA}, labels={"dominan": "Segmen Dominan"},
+            opacity=0.9, **opsi
         )
     else:
-        fig = px.scatter_map(g, color="Harga (M)", color_continuous_scale="Blues", **opsi)
+        batas_bawah = float(g["Harga (M)"].quantile(0.05)) if len(g) > 1 else 0.2
+        batas_atas = float(g["Harga (M)"].quantile(0.92)) if len(g) > 1 else float(g["Harga (M)"].max())
+        batas_atas = max(batas_atas, batas_bawah + 0.5)
+        fig = px.scatter_map(
+            g, color="Harga (M)",
+            color_continuous_scale="YlOrRd",
+            range_color=[batas_bawah, batas_atas],
+            opacity=0.92,
+            **opsi
+        )
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="white")
     st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": True})
     st.caption("Catatan: Ukuran lingkaran mewakili jumlah listing. Koordinat merupakan titik tengah perkiraan kecamatan/kawasan (bukan input jarak clustering).")
