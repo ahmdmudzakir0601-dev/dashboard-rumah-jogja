@@ -11,11 +11,35 @@ st.set_page_config(page_title="Segmen Rumah DIY", page_icon="🏠", layout="wide
 FITUR = ["price_num_log", "surface_area_num_log", "price_per_m2_log",
          "building_land_ratio", "bed", "bath", "carport"]
 NAMA = ["Ekonomis", "Menengah", "Premium"]
-WARNA = {"Ekonomis": "#2A9D8F", "Menengah": "#E9A23B", "Premium": "#7B3F61"}
+WARNA = {"Ekonomis": "#2A9D8F", "Menengah": "#C97B14", "Premium": "#7B3F61"}
 KOLOM = {"kecamatan": "Kecamatan", "kabupaten": "Kabupaten", "segmen": "Segmen",
          "price_num": "Harga (Rp)", "surface_area_num": "Luas tanah (m²)",
          "building_area_num": "Luas bangunan (m²)", "bed": "Kamar tidur",
          "bath": "Kamar mandi", "carport": "Carport"}
+
+# Titik tengah PERKIRAAN tiap kecamatan/kawasan (lintang, bujur)
+KOORDINAT = {
+    "Ngaglik": (-7.718, 110.400), "Depok": (-7.762, 110.395), "Sleman": (-7.690, 110.345),
+    "Kalasan": (-7.755, 110.470), "Mlati": (-7.740, 110.358), "Gamping": (-7.795, 110.320),
+    "Ngemplak": (-7.705, 110.445), "Maguwoharjo": (-7.765, 110.425), "Banguntapan": (-7.825, 110.410),
+    "Kasihan": (-7.830, 110.325), "Umbulharjo": (-7.815, 110.388), "Bantul": (-7.888, 110.330),
+    "Godean": (-7.768, 110.295), "Purwomartani": (-7.750, 110.455), "Condong Catur": (-7.750, 110.408),
+    "Sedayu": (-7.815, 110.265), "Jetis": (-7.780, 110.365), "Kaliurang": (-7.600, 110.425),
+    "Berbah": (-7.805, 110.450), "Sewon": (-7.845, 110.362), "Wirobrajan": (-7.802, 110.350),
+    "Prambanan": (-7.770, 110.495), "Gondokusuman": (-7.785, 110.383), "Kotagede": (-7.822, 110.400),
+    "Sayegan": (-7.725, 110.300), "Mantrijeron": (-7.820, 110.358), "Sentolo": (-7.840, 110.220),
+    "Kulonprogo": (-7.860, 110.160), "Pakem": (-7.665, 110.420), "Kraton": (-7.808, 110.362),
+    "Plered": (-7.865, 110.408), "Cebongan": (-7.722, 110.330), "Tegalrejo": (-7.780, 110.350),
+    "Pogung": (-7.760, 110.373), "Caturtunggal": (-7.772, 110.395), "Turi": (-7.650, 110.370),
+    "Danurejan": (-7.792, 110.372), "Wonosari": (-7.965, 110.600), "Pajangan": (-7.875, 110.290),
+    "Wates": (-7.858, 110.158), "Demangan": (-7.783, 110.390), "Seturan": (-7.767, 110.410),
+    "Tempel": (-7.660, 110.320), "Gedong Tengen": (-7.792, 110.360), "Gondomanan": (-7.803, 110.368),
+    "Moyudan": (-7.770, 110.245), "Pandak": (-7.910, 110.295), "Jombor": (-7.748, 110.362),
+    "Piyungan": (-7.840, 110.460), "Imogiri": (-7.925, 110.385), "Nanggulan": (-7.770, 110.200),
+    "Nologaten": (-7.770, 110.402), "Mergangsan": (-7.815, 110.374), "Minggir": (-7.725, 110.245),
+    "Playen": (-7.940, 110.545), "Pakualaman": (-7.800, 110.376), "Sidoarum": (-7.772, 110.315),
+    "Bambanglipuro": (-7.945, 110.320), "Karangmojo": (-7.950, 110.660),
+}
 
 
 def rupiah(x):
@@ -75,19 +99,58 @@ def saring():
     return d[d["price_num"].between(a * 1e6 - 1, b * 1e6 + 1)]
 
 
+def banner(judul, isi):
+    st.markdown(f"""<div style="background:linear-gradient(110deg,#123C4A,#2A9D8F);
+    padding:24px 28px;border-radius:14px;margin-bottom:16px;color:white">
+    <div style="font-size:2rem;font-weight:700">{judul}</div><div>{isi}</div></div>""",
+                unsafe_allow_html=True)
+
+
+def peta_jogja(d):
+    st.subheader("Persebaran di Jogja")
+    mode = st.radio("Warnai berdasarkan", ["Segmen terbanyak", "Median harga"], horizontal=True)
+    g = d.groupby("kecamatan").agg(jumlah=("price_num", "size"), median=("price_num", "median"),
+                                   dominan=("segmen", lambda x: x.mode().iat[0]))
+    porsi = pd.crosstab(d["kecamatan"], d["segmen"]).reindex(columns=NAMA, fill_value=0)
+    g = g.join(porsi).reset_index()
+    g = g[g["kecamatan"].isin(KOORDINAT)]
+    g["lat"] = [KOORDINAT[k][0] for k in g["kecamatan"]]
+    g["lon"] = [KOORDINAT[k][1] for k in g["kecamatan"]]
+    g["Median harga"] = g["median"].map(rupiah)
+    g["Harga (M)"] = g["median"] / 1e9
+
+    opsi = dict(lat="lat", lon="lon", size="jumlah", size_max=40, zoom=10, height=560,
+                center={"lat": -7.79, "lon": 110.37}, hover_name="kecamatan",
+                hover_data={"jumlah": True, "Median harga": True, "Ekonomis": True,
+                            "Menengah": True, "Premium": True, "lat": False, "lon": False,
+                            "Harga (M)": False, "dominan": False},
+                map_style="carto-positron")
+    if mode == "Segmen terbanyak":
+        fig = px.scatter_map(g, color="dominan", color_discrete_map=WARNA,
+                             category_orders={"dominan": NAMA}, labels={"dominan": "Segmen"}, **opsi)
+    else:
+        fig = px.scatter_map(g, color="Harga (M)", color_continuous_scale="Turbo", **opsi)
+    fig.update_layout(margin=dict(l=0, r=0, t=0, b=0))
+    st.plotly_chart(fig, config={"scrollZoom": True})
+    st.caption("Ukuran lingkaran = jumlah listing. Posisi adalah titik tengah perkiraan "
+               "kecamatan atau kawasan, bukan alamat rumah.")
+
+
 def peta_segmen():
     d = saring()
-    st.title("Segmen rumah di DIY")
-    st.caption(f"{len(d):,} listing sesuai filter. Sumber: rumah123.com")
+    banner("Segmen rumah di Jogja", f"{len(d):,} listing sesuai filter, dari rumah123.com")
     if d.empty:
         st.info("Tidak ada rumah yang cocok. Longgarkan filter di samping.")
         return
-    for kolom, s in zip(st.columns(3), NAMA):
-        x = d[d["segmen"] == s]
-        with kolom.container(border=True):
-            st.metric(f"{s} (median harga)", rupiah(x["price_num"].median()) if len(x) else "-")
-            st.caption(f"{len(x):,} rumah")
+    for kolom, n in zip(st.columns(3), NAMA):
+        x = d[d["segmen"] == n]
+        harga = rupiah(x["price_num"].median()) if len(x) else "-"
+        kolom.markdown(f"""<div style="background:{WARNA[n]};color:white;padding:16px 20px;
+        border-radius:12px;margin-bottom:12px"><b>{n}</b>
+        <div style="font-size:2rem;font-weight:700">{harga}</div>
+        median harga, {len(x):,} rumah</div>""", unsafe_allow_html=True)
 
+    peta_jogja(d)
     kiri, kanan = st.columns(2)
     fig = px.scatter(d, x="surface_area_num", y="price_num", color="segmen",
                      color_discrete_map=WARNA, category_orders={"segmen": NAMA},
